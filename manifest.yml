@@ -1,0 +1,138 @@
+modules:
+  rovo:agent:
+    - key: triage-agent
+      name: Triage Agent
+      description: Triages the Jira backlog safely — what needs action now, what is stale or blocked, what is ready to close. Read-only until you confirm.
+      prompt: resource:agent-prompt;prompt.md
+      conversationStarters:
+        - What needs attention before sprint planning?
+        - What is stuck in this project?
+        - Show me the bottlenecks across my projects
+      actions:
+        - triage-backlog
+        - bottleneck-view
+        - issue-triage
+        - apply-triage-action
+  rovo:mcp:
+    - key: triage-agent-mcp
+      name: Triage Agent MCP
+      tools:
+        - triage-backlog
+        - bottleneck-view
+        - issue-triage
+        - apply-triage-action
+  action:
+    - key: triage-backlog
+      name: Triage a project backlog
+      function: triageBacklog
+      actionVerb: GET
+      description: |
+        Runs the deterministic triage on a Jira project's open issues and sorts them into Needs action now, Stale or blocked, and Ready to close, each with a one-line reason. Read-only — it never changes anything.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key, e.g. KAN. Leave empty to use the project open on screen, or your first project.
+        staleDays:
+          title: Stale threshold (days)
+          type: number
+          required: false
+          description: Issues with no update for more than this many days count as stale. Default 14.
+    - key: bottleneck-view
+      name: Show cross-project bottlenecks
+      function: bottleneckView
+      actionVerb: GET
+      description: |
+        Lists the statuses where work is stuck longest across projects — which status, how many issues, and the oldest issue in each. Read-only.
+      inputs:
+        projectKeys:
+          title: Project keys
+          type: string
+          required: false
+          description: Comma-separated Jira project keys, e.g. KAN, WEB. Leave empty for all projects you can see (up to 5).
+        days:
+          title: Stuck threshold (days)
+          type: number
+          required: false
+          description: Only show statuses with an issue stuck longer than this. Default 14.
+    - key: issue-triage
+      name: Triage one work item
+      function: issueTriage
+      actionVerb: GET
+      description: |
+        Triages a single Jira work item — which bucket it falls in, why, and what action is suggested. Read-only.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira issue key, e.g. KAN-3. Leave empty to use the work item open on screen.
+    - key: apply-triage-action
+      name: Apply one confirmed triage action
+      function: applyTriageAction
+      actionVerb: UPDATE
+      description: |
+        Applies ONE triage action to ONE work item — transition it to a status, assign it to a person, or add a comment. Only call this after the user has explicitly confirmed the specific action. Never call it speculatively or in bulk.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Jira issue key, e.g. KAN-3.
+        actionType:
+          title: Action
+          type: string
+          required: true
+          description: 'transition to move the issue to a status, assign to assign it to a person, or comment to add a comment.'
+        target:
+          title: Target
+          type: string
+          required: true
+          description: For transition, the target status name (e.g. Done). For assign, the person's name or email. For comment, the comment text.
+  function:
+    - key: triageBacklog
+      handler: index.triageBacklog
+    - key: bottleneckView
+      handler: index.bottleneckView
+    - key: issueTriage
+      handler: index.issueTriage
+    - key: applyTriageAction
+      handler: index.applyTriageAction
+    - key: ui-resolver
+      handler: resolvers.uiResolver
+  jira:issuePanel:
+    - key: triage-issue-panel
+      resource: main
+      resolver:
+        function: ui-resolver
+      render: native
+      title: Triage Agent
+  jira:projectPage:
+    - key: triage-dashboard
+      resource: main
+      resolver:
+        function: ui-resolver
+      render: native
+      title: Triage Dashboard
+resources:
+  - key: agent-prompt
+    path: prompts
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-user
+    - read:jira-work
+    - write:jira-work
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/<your-app-id>
+  rovo:
+    tag: triage
+    description: Triage Jira backlogs safely — action now, stale, ready to close.
+    keywords:
+      - triage
+      - backlog
+      - jira
