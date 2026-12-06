@@ -2,7 +2,8 @@ modules:
   rovo:agent:
     - key: triage-agent
       name: Triage Agent
-      description: Triages the Jira backlog safely — what needs action now, what is stale or blocked, what is ready to close. Read-only until you confirm.
+      description: Triages the Jira backlog safely — what needs action now, what is
+        stale or blocked, what is ready to close. Read-only until you confirm.
       prompt: resource:agent-prompt;prompt.md
       conversationStarters:
         - What needs attention before sprint planning?
@@ -33,12 +34,14 @@ modules:
           title: Project key
           type: string
           required: false
-          description: Jira project key, e.g. KAN. Leave empty to use the project open on screen, or your first project.
+          description: Jira project key, e.g. KAN. Leave empty to use the project open on
+            screen, or your first project.
         staleDays:
           title: Stale threshold (days)
           type: number
           required: false
-          description: Issues with no update for more than this many days count as stale. Default 14.
+          description: Issues with no update for more than this many days count as stale.
+            Default 14.
     - key: bottleneck-view
       name: Show cross-project bottlenecks
       function: bottleneckView
@@ -50,7 +53,8 @@ modules:
           title: Project keys
           type: string
           required: false
-          description: Comma-separated Jira project keys, e.g. KAN, WEB. Leave empty for all projects you can see (up to 5).
+          description: Comma-separated Jira project keys, e.g. KAN, WEB. Leave empty for
+            all projects you can see (up to 5).
         days:
           title: Stuck threshold (days)
           type: number
@@ -67,7 +71,8 @@ modules:
           title: Work item key
           type: string
           required: false
-          description: Jira issue key, e.g. KAN-3. Leave empty to use the work item open on screen.
+          description: Jira issue key, e.g. KAN-3. Leave empty to use the work item open
+            on screen.
     - key: apply-triage-action
       name: Apply one confirmed triage action
       function: applyTriageAction
@@ -84,12 +89,14 @@ modules:
           title: Action
           type: string
           required: true
-          description: 'transition to move the issue to a status, assign to assign it to a person, or comment to add a comment.'
+          description: 'transition to move the issue to a status, assign to assign it to a
+            person, or comment to add a comment.'
         target:
           title: Target
           type: string
           required: true
-          description: For transition, the target status name (e.g. Done). For assign, the person's name or email. For comment, the comment text.
+          description: For transition, the target status name (e.g. Done). For assign, the
+            person's name or email. For comment, the comment text.
   function:
     - key: triageBacklog
       handler: index.triageBacklog
@@ -108,6 +115,7 @@ modules:
         function: ui-resolver
       render: native
       title: Triage Agent
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
   jira:projectPage:
     - key: triage-dashboard
       resource: main
@@ -128,7 +136,7 @@ permissions:
 app:
   runtime:
     name: nodejs22.x
-  id: ari:cloud:ecosystem::app/<your-app-id>
+  id: ari:cloud:ecosystem::app/aefb05dc-9430-4ff4-b092-21612c0e5ce3
   rovo:
     tag: triage
     description: Triage Jira backlogs safely — action now, stale, ready to close.
